@@ -1,0 +1,4 @@
+train: /kaggle/working/splits/train.txt
+val: /kaggle/working/splits/val.txt
+test: /kaggle/working/splits/test_in.txt
+names: {0: D00, 1: D10, 2: D20, 3: D40}
