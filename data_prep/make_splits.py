@@ -8,20 +8,26 @@ import os
 import random
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-COUNTRIES = ["Japan", "India", "Czech", "United_States"]
-CLASSES = ["D00", "D10", "D20", "D40"]
+import yaml
+
+CONFIG = yaml.safe_load(
+    (Path(__file__).resolve().parents[1] / "configs" / "project.yaml").read_text())
+COUNTRIES = CONFIG["countries"]
+CLASSES = CONFIG["classes"]
 SETS = ["train", "val", "test_in"]
 
 
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--data", required=True, help="dataset root folder")
-    p.add_argument("--out", default="/kaggle/working/splits")
-    p.add_argument("--held-out", default="India", choices=COUNTRIES)
-    p.add_argument("--block-size", type=int, default=50)
-    p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--ratios", type=float, nargs=3, default=[0.7, 0.1, 0.2],
+    cfg = CONFIG["split"]
+    p.add_argument("--data", default=CONFIG["data_root"], help="dataset root folder")
+    p.add_argument("--out", default=CONFIG["splits_dir"])
+    p.add_argument("--held-out", default=cfg["held_out"], choices=COUNTRIES)
+    p.add_argument("--block-size", type=int, default=cfg["block_size"])
+    p.add_argument("--seed", type=int, default=cfg["seed"])
+    p.add_argument("--ratios", type=float, nargs=3, default=cfg["ratios"],
                    metavar=("TRAIN", "VAL", "TEST"))
     args = p.parse_args()
     if args.block_size < 1:
@@ -108,7 +114,7 @@ def main():
     with ThreadPoolExecutor(16) as pool:
         for s, paths in splits.items():
             boxes = Counter(k for classes in pool.map(box_classes, paths) for k in classes)
-            print(f"{s:22}{len(paths):>8}" + "".join(f"{boxes[i]:>7}" for i in range(4)))
+            print(f"{s:22}{len(paths):>8}" + "".join(f"{boxes[i]:>7}" for i in range(len(CLASSES))))
     print(f"files written to {out}")
 
 

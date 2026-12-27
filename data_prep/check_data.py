@@ -2,9 +2,14 @@ import os
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import sys
-DATA = sys.argv[1]   # dataset path given on the command line
+from pathlib import Path
 
-expected = {"Japan": 10506, "India": 7706, "Czech": 2829, "United_States": 4805}
+import yaml
+
+CONFIG = yaml.safe_load(
+    (Path(__file__).resolve().parents[1] / "configs" / "project.yaml").read_text())
+DATA = sys.argv[1] if len(sys.argv) > 1 else CONFIG["data_root"]
+expected = CONFIG["expected_images"]
 
 def read(job):
     split, name = job

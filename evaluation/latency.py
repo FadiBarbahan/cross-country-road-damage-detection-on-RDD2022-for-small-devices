@@ -2,16 +2,24 @@
 import argparse
 import statistics
 import time
+from pathlib import Path
+
+import yaml
+
+
+CONFIG = yaml.safe_load(
+    (Path(__file__).resolve().parents[1] / "configs" / "project.yaml").read_text())
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
+    cfg = CONFIG["latency"]
     p.add_argument("--model", required=True, help="weights file, e.g. yolov8n.pt")
     p.add_argument("--image", help="test image; random noise if not given")
-    p.add_argument("--threads", type=int, default=4)
-    p.add_argument("--imgsz", type=int, default=640)
-    p.add_argument("--runs", type=int, default=100)
-    p.add_argument("--warmup", type=int, default=10)
+    p.add_argument("--threads", type=int, default=cfg["threads"])
+    p.add_argument("--imgsz", type=int, default=cfg["imgsz"])
+    p.add_argument("--runs", type=int, default=cfg["runs"])
+    p.add_argument("--warmup", type=int, default=cfg["warmup"])
     args = p.parse_args()
 
     import numpy as np

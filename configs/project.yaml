@@ -1,0 +1,17 @@
+# Data and evaluation settings. Command-line options override these.
+data_root: /kaggle/input/datasets/sreekaraditya/rdd2022-yolo-crackscan-v2
+splits_dir: /kaggle/working/splits
+runs_dir: /kaggle/working/runs
+
+countries: [Japan, India, Czech, United_States]
+classes: [D00, D10, D20, D40]   # order = class IDs
+expected_images: {Japan: 10506, India: 7706, Czech: 2829, United_States: 4805}
+
+split:
+  held_out: India
+  block_size: 50
+  seed: 42
+  ratios: [0.7, 0.1, 0.2]   # train, val, in-country test
+
+calibration: {conf: 0.05, iou: 0.5, imgsz: 640, bins: 10, batch: 16}
+latency: {threads: 4, imgsz: 640, runs: 100, warmup: 10}

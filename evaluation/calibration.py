@@ -5,8 +5,13 @@ with IoU >= 0.5. Higher-confidence detections are matched first.
 """
 import argparse
 import os
+from pathlib import Path
 
-CLASSES = ["D00", "D10", "D20", "D40"]
+import yaml
+
+CONFIG = yaml.safe_load(
+    (Path(__file__).resolve().parents[1] / "configs" / "project.yaml").read_text())
+CLASSES = CONFIG["classes"]
 
 
 def iou(a, b):
@@ -62,10 +67,12 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", required=True, help="weights file, e.g. best.pt")
     p.add_argument("--list", required=True, help="txt file of image paths, e.g. test_in.txt")
-    p.add_argument("--conf", type=float, default=0.05)
-    p.add_argument("--imgsz", type=int, default=640)
-    p.add_argument("--bins", type=int, default=10)
-    p.add_argument("--batch", type=int, default=16)
+    cfg = CONFIG["calibration"]
+    p.add_argument("--conf", type=float, default=cfg["conf"])
+    p.add_argument("--iou", type=float, default=cfg["iou"])
+    p.add_argument("--imgsz", type=int, default=cfg["imgsz"])
+    p.add_argument("--bins", type=int, default=cfg["bins"])
+    p.add_argument("--batch", type=int, default=cfg["batch"])
     p.add_argument("--limit", type=int, help="use only N images spread over the list")
     args = p.parse_args()
 
@@ -84,7 +91,7 @@ def main():
         for path, r in zip(chunk, outputs):
             preds = list(zip(r.boxes.cls.int().tolist(), r.boxes.conf.tolist(),
                              r.boxes.xyxyn.tolist()))
-            results += match(preds, read_truths(path))
+            results += match(preds, read_truths(path), args.iou)
 
     print(f"images: {len(paths)} | detections: {len(results)} | conf >= {args.conf}")
     print(f"{'class':8}{'detections':>12}{'precision':>11}{'D-ECE':>8}")
