@@ -27,11 +27,11 @@ def copy_one(job):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--splits", default=CONFIG["splits_dir"])
-    p.add_argument("--out", default="/tmp/rdd")
-    p.add_argument("--threads", type=int, default=16)
+    p.add_argument("--out", default=CONFIG["local_dir"])
+    p.add_argument("--threads", type=int, default=CONFIG["io_threads"])
     args = p.parse_args()
     splits, out = Path(args.splits), Path(args.out).resolve()
-    data = yaml.safe_load((splits / "data_in.yaml").read_text())
+    data = yaml.safe_load((splits / CONFIG["data_yaml"]).read_text())
 
     for split in ("train", "val"):
         folder = out / split  # one folder per split, so each gets its own label cache
@@ -46,7 +46,7 @@ def main():
         print(f"{split}: {len(copied)} images copied to {folder}")
 
     data.pop("test", None)  # test sets are not copied
-    (out / "data_in.yaml").write_text(yaml.safe_dump(data, sort_keys=False))
+    (out / CONFIG["data_yaml"]).write_text(yaml.safe_dump(data, sort_keys=False))
     print(f"train with: --data {out / 'data_in.yaml'}")
 
 

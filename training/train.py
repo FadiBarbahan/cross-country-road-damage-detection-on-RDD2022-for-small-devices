@@ -15,7 +15,7 @@ CONFIGS = Path(__file__).resolve().parents[1] / "configs"
 def main():
     project = yaml.safe_load((CONFIGS / "project.yaml").read_text())
     recipe = yaml.safe_load((CONFIGS / "train.yaml").read_text())
-    default_data = Path(project["splits_dir"]) / "data_in.yaml"
+    default_data = Path(project["local_dir"]) / project["data_yaml"]
 
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)

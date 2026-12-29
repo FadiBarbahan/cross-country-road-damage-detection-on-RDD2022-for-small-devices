@@ -40,7 +40,7 @@ def parse_args():
 def collect(data):
     """Return {country: [(file_number, image_path), ...]}."""
     images = defaultdict(list)
-    for folder in ("train", "val"):
+    for folder in CONFIG["source_folders"]:
         img_dir = os.path.join(os.path.abspath(data), folder, "images")
         for name in os.listdir(img_dir):
             country, number = os.path.splitext(name)[0].rsplit("_", 1)
@@ -104,14 +104,14 @@ def main():
             f.write("\n".join(sorted(paths)) + "\n")
 
     names = ", ".join(f"{i}: {c}" for i, c in enumerate(CLASSES))
-    for yaml_name, test_set in (("data_in", "test_in"), (f"data_{args.held_out.lower()}", held_name)):
+    for yaml_name, test_set in ((Path(CONFIG["data_yaml"]).stem, "test_in"), (f"data_{args.held_out.lower()}", held_name)):
         with open(os.path.join(out, f"{yaml_name}.yaml"), "w") as f:
             f.write(f"train: {out}/train.txt\nval: {out}/val.txt\n"
                     f"test: {out}/{test_set}.txt\nnames: {{{names}}}\n")
 
     print(f"held out: {args.held_out} | block size: {args.block_size} | seed: {args.seed}")
     print(f"{'set':22}{'images':>8}" + "".join(f"{c:>7}" for c in CLASSES))
-    with ThreadPoolExecutor(16) as pool:
+    with ThreadPoolExecutor(CONFIG["io_threads"]) as pool:
         for s, paths in splits.items():
             boxes = Counter(k for classes in pool.map(box_classes, paths) for k in classes)
             print(f"{s:22}{len(paths):>8}" + "".join(f"{boxes[i]:>7}" for i in range(len(CLASSES))))

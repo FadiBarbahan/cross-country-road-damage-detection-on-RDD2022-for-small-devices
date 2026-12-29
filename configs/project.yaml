@@ -13,5 +13,10 @@ split:
   seed: 42
   ratios: [0.7, 0.1, 0.2]   # train, val, in-country test
 
+source_folders: [train, val]   # labeled folders in the dataset
+local_dir: /tmp/rdd            # local copy used for training
+data_yaml: data_in.yaml
+io_threads: 16
+
 calibration: {conf: 0.05, iou: 0.5, imgsz: 640, bins: 10, batch: 16}
-latency: {threads: 4, imgsz: 640, runs: 100, warmup: 10}
+latency: {threads: 4, imgsz: 640, runs: 100, warmup: 10, conf: 0.05}

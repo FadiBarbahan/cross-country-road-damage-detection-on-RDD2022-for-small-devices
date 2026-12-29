@@ -29,7 +29,7 @@ def main():
     model = YOLO(args.model)
     source = args.image or np.random.default_rng(0).integers(
         0, 256, (args.imgsz, args.imgsz, 3), dtype=np.uint8)
-    settings = dict(imgsz=args.imgsz, rect=False, device="cpu", conf=0.05, verbose=False)
+    settings = dict(imgsz=args.imgsz, rect=False, device="cpu", conf=cfg["conf"], verbose=False)
 
     model.predict(source, **settings)    # builds the predictor, which may reset threads
     torch.set_num_threads(args.threads)  # so the limit is set after it
