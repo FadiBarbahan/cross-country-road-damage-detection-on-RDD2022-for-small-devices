@@ -11,6 +11,7 @@ split:
   held_out: India
   block_size: 50
   seed: 42
+  count_boxes: false
   ratios: [0.7, 0.1, 0.2]   # train, val, in-country test
 
 source_folders: [train, val]   # labeled folders in the dataset

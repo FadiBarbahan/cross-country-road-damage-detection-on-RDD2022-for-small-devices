@@ -110,11 +110,16 @@ def main():
                     f"test: {out}/{test_set}.txt\nnames: {{{names}}}\n")
 
     print(f"held out: {args.held_out} | block size: {args.block_size} | seed: {args.seed}")
-    print(f"{'set':22}{'images':>8}" + "".join(f"{c:>7}" for c in CLASSES))
+    count = CONFIG["split"]["count_boxes"]
+    header = "".join(f"{c:>7}" for c in CLASSES) if count else ""
+    print(f"{'set':22}{'images':>8}{header}")
     with ThreadPoolExecutor(CONFIG["io_threads"]) as pool:
         for s, paths in splits.items():
-            boxes = Counter(k for classes in pool.map(box_classes, paths) for k in classes)
-            print(f"{s:22}{len(paths):>8}" + "".join(f"{boxes[i]:>7}" for i in range(len(CLASSES))))
+            row = f"{s:22}{len(paths):>8}"
+            if count:
+                boxes = Counter(k for classes in pool.map(box_classes, paths) for k in classes)
+                row += "".join(f"{boxes[i]:>7}" for i in range(len(CLASSES)))
+            print(row)
     print(f"files written to {out}")
 
 
