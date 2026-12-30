@@ -99,6 +99,12 @@ def main():
         rows = [r for r in results if i is None or r[0] == i]
         precision = sum(r[2] for r in rows) / len(rows) if rows else float("nan")
         print(f"{name:8}{len(rows):>12}{precision:>11.3f}{ece(rows, args.bins):>8.3f}")
+        
+    groups = [[r for r in results if r[0] == i] for i in range(len(CLASSES))]
+    groups = [g for g in groups if g]   # skip classes with no detections
+    if groups:
+        classwise = sum(len(g) * ece(g, args.bins) for g in groups) / len(results)
+        print(f"class-wise D-ECE (weighted by detections): {classwise:.3f}")
 
 
 if __name__ == "__main__":
