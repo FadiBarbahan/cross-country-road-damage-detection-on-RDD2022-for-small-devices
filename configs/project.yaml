@@ -21,3 +21,7 @@ io_threads: 64
 
 calibration: {conf: 0.05, iou: 0.5, imgsz: 640, bins: 10, batch: 16}
 latency: {threads: 4, imgsz: 640, runs: 100, warmup: 10, conf: 0.05}
+
+evaluation: {
+  imgsz: 640, batch: 16, conf: 0.001, iou: 0.7, 
+  max_det: 300, device: 0, workers: 2, plots: false}
